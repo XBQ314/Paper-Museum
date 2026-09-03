@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>中文论文馆</title>
+  <style>
+    :root {
+      --ink: #25231f;
+      --muted: #746f66;
+      --paper: #f6f2e9;
+      --panel: rgba(255, 253, 248, .86);
+      --line: #ddd5c7;
+      --red: #a33f2c;
+      --red-dark: #763024;
+      --gold: #bb8a3b;
+      --green: #476a58;
+      --shadow: 0 18px 50px rgba(67, 50, 29, .09);
+      --serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(193, 145, 73, .14), transparent 31rem),
+        radial-gradient(circle at 96% 18%, rgba(163, 63, 44, .08), transparent 28rem),
+        var(--paper);
+    }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    .shell { max-width: 1480px; margin: 0 auto; padding: 30px 32px 56px; }
+    .topbar {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;
+      padding: 10px 0 30px;
+    }
+    .brand { display: flex; gap: 17px; align-items: center; }
+    .seal {
+      width: 54px; height: 54px; flex: 0 0 auto; display: grid; place-items: center;
+      border: 2px solid var(--red); color: var(--red); border-radius: 12px;
+      font-family: var(--serif); font-size: 20px; line-height: 1.05; font-weight: 700;
+      background: rgba(255,255,255,.42); box-shadow: inset 0 0 0 4px var(--paper);
+    }
+    h1 { font-family: var(--serif); font-size: clamp(29px, 3vw, 42px); margin: 0; letter-spacing: .04em; }
+    .subtitle { color: var(--muted); margin: 7px 0 0; font-size: 14px; }
+    .top-actions { display: flex; gap: 10px; align-items: center; padding-top: 5px; }
+    .button {
+      border: 1px solid var(--line); background: rgba(255,255,255,.68); border-radius: 11px;
+      padding: 10px 14px; cursor: pointer; transition: .18s ease; white-space: nowrap;
+    }
+    .button:hover { border-color: #b8ac99; transform: translateY(-1px); background: #fff; }
+    .button.primary { background: var(--red); color: white; border-color: var(--red); box-shadow: 0 8px 20px rgba(163,63,44,.18); }
+    .button.primary:hover { background: var(--red-dark); }
+    .button.danger { color: #922f22; border-color: #d7a79f; background: #fff7f5; }
+    .button.danger:hover { color: white; border-color: #922f22; background: #922f22; }
+    .button:disabled { cursor: wait; opacity: .55; transform: none; }
+    .stats {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .stat {
+      border: 1px solid var(--line); background: var(--panel); border-radius: 15px; padding: 17px 18px;
+      box-shadow: 0 8px 24px rgba(55,40,22,.035);
+    }
+    .stat-value { font-family: var(--serif); font-size: 30px; line-height: 1; }
+    .stat-label { color: var(--muted); font-size: 12px; margin-top: 8px; }
+    .toolbar {
+      position: sticky; top: 10px; z-index: 5; display: grid; grid-template-columns: minmax(250px, 1fr) auto auto;
+      gap: 10px; padding: 12px; margin-bottom: 18px; border: 1px solid rgba(211,201,185,.88);
+      background: rgba(248,245,237,.88); backdrop-filter: blur(18px); border-radius: 15px; box-shadow: var(--shadow);
+    }
+    .search-wrap { position: relative; }
+    .search-wrap::before { content: "⌕"; position: absolute; left: 14px; top: 8px; color: var(--muted); font-size: 24px; }
+    .search {
+      width: 100%; min-height: 42px; padding: 9px 15px 9px 42px; border: 1px solid var(--line);
+      border-radius: 10px; background: rgba(255,255,255,.82); outline: none;
+    }
+    .search:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(187,138,59,.13); }
+    .select {
+      min-height: 42px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.82);
+      padding: 7px 32px 7px 11px; color: #4c4943;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; min-height: 32px; }
+    .chip {
+      border: 1px solid var(--line); background: rgba(255,255,255,.56); border-radius: 999px;
+      color: #5f5a52; padding: 7px 11px; font-size: 12px; cursor: pointer;
+    }
+    .chip:hover, .chip.active { border-color: var(--red); color: var(--red); background: #fff8f4; }
+    .results-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 4px 2px 14px; }
+    .results-count { color: var(--muted); font-size: 13px; }
+    .check { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; cursor: pointer; }
+    .check input { accent-color: var(--red); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      position: relative; min-height: 288px; display: flex; flex-direction: column; overflow: hidden;
+      border: 1px solid var(--line); background: var(--panel); border-radius: 17px; padding: 19px;
+      box-shadow: 0 8px 28px rgba(58,43,24,.05); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .card::after {
+      content: ""; position: absolute; right: -32px; bottom: -36px; width: 118px; height: 118px;
+      border: 1px solid rgba(163,63,44,.10); border-radius: 50%; box-shadow: 0 0 0 16px rgba(163,63,44,.035);
+      pointer-events: none;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #c8bba7; box-shadow: 0 17px 42px rgba(58,43,24,.09); }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .eyebrow { color: var(--red); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .star {
+      width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: #aaa196;
+      cursor: pointer; font-size: 20px; line-height: 1;
+    }
+    .star:hover, .star.active { color: var(--gold); background: rgba(187,138,59,.09); }
+    .card h2 { font-family: var(--serif); font-size: 20px; line-height: 1.38; margin: 11px 0 7px; letter-spacing: .01em; }
+    .authors { color: var(--muted); font-size: 12px; min-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 13px 0; }
+    .tag { background: #eee8dc; color: #5e594f; border-radius: 6px; padding: 4px 7px; font-size: 10px; }
+    .tag.duplicate { color: #8b4c26; background: #f5e5d4; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; color: var(--muted); font-size: 11px; margin-top: auto; }
+    .meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .path { grid-column: 1 / -1; direction: rtl; text-align: left; }
+    .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 15px; position: relative; z-index: 1; }
+    .open-link {
+      display: inline-flex; align-items: center; justify-content: center; flex: 1 1 122px; text-decoration: none;
+      border-radius: 9px; padding: 9px 11px; background: var(--ink); color: white; font-size: 12px;
+    }
+    .open-link:hover { background: var(--red); }
+    .mini-button { border: 1px solid var(--line); background: white; border-radius: 9px; padding: 8px 10px; cursor: pointer; font-size: 12px; }
+    .status-select { border: 1px solid var(--line); border-radius: 9px; padding: 8px 7px; background: white; max-width: 90px; font-size: 11px; }
+    .empty {
+      grid-column: 1 / -1; min-height: 260px; display: grid; place-items: center; text-align: center;
+      border: 1px dashed #cabfae; border-radius: 18px; color: var(--muted); padding: 30px;
+    }
+    .empty strong { display: block; color: var(--ink); font-family: var(--serif); font-size: 21px; margin-bottom: 8px; }
+    .foot {
+      display: flex; justify-content: space-between; gap: 20px; margin-top: 28px; padding-top: 18px;
+      border-top: 1px solid var(--line); color: var(--muted); font-size: 11px;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 18px); z-index: 20;
+      padding: 10px 14px; border-radius: 10px; background: #25231f; color: #fff; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 30; display: none; place-items: center; padding: 22px;
+      background: rgba(37,35,31,.42); backdrop-filter: blur(8px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(760px, 100%); max-height: min(86vh, 850px); overflow: auto; border: 1px solid var(--line);
+      border-radius: 19px; background: #fffdf8; box-shadow: 0 28px 90px rgba(37,35,31,.25); padding: 22px;
+    }
+    .modal-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; margin-bottom: 18px; }
+    .modal h2 { margin: 0; font-family: var(--serif); font-size: 25px; }
+    .modal-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .close-button { border: 0; background: transparent; font-size: 24px; color: var(--muted); cursor: pointer; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: grid; gap: 6px; }
+    .field.wide { grid-column: 1 / -1; }
+    .field label { color: #5f5a52; font-size: 12px; font-weight: 650; }
+    .field input, .field textarea, .field select {
+      width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 10px 11px; outline: none;
+    }
+    .field textarea { min-height: 84px; resize: vertical; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(187,138,59,.12); }
+    .field-help { color: var(--muted); font-size: 10px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+    .loading { animation: pulse 1.1s ease-in-out infinite alternate; }
+    @keyframes pulse { to { opacity: .45; } }
+    @media (max-width: 1050px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .shell { padding: 20px 15px 42px; }
+      .topbar { display: block; }
+      .top-actions { margin-top: 18px; }
+      .toolbar { grid-template-columns: 1fr 1fr; top: 6px; }
+      .search-wrap { grid-column: 1 / -1; }
+      .grid { grid-template-columns: 1fr; }
+      .card { min-height: 270px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.wide { grid-column: auto; }
+      .foot { display: block; line-height: 1.7; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="seal" aria-hidden="true">文<br>献</div>
+        <div>
+          <h1>中文论文馆</h1>
+          <p class="subtitle" id="scan-summary">正在整理散落在本机的中文阅读器…</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="button" id="favorite-filter" type="button">☆ 只看收藏</button>
+        <button class="button primary" id="rescan" type="button">重新扫描</button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="文献馆统计">
+      <div class="stat"><div class="stat-value" id="stat-total">—</div><div class="stat-label">唯一论文文件夹</div></div>
+      <div class="stat"><div class="stat-value" id="stat-readers">—</div><div class="stat-label">元数据完整</div></div>
+      <div class="stat"><div class="stat-value" id="stat-pdf">—</div><div class="stat-label">带有原始 PDF</div></div>
+      <div class="stat"><div class="stat-value" id="stat-duplicate">—</div><div class="stat-label">包含多个阅读版本</div></div>
+    </section>
+
+    <section class="toolbar" aria-label="搜索和筛选">
+      <div class="search-wrap">
+        <input class="search" id="search" type="search" placeholder="搜索标题、作者、路径或主题…" autocomplete="off" aria-label="搜索论文">
+      </div>
+      <select class="select" id="kind-filter" aria-label="按阅读状态筛选">
+        <option value="">所有阅读状态</option>
+        <option value="未读">未读</option>
+        <option value="阅读中">阅读中</option>
+        <option value="已读">已读</option>
+      </select>
+      <select class="select" id="sort" aria-label="排序方式">
+        <option value="recent">最近更新</option>
+        <option value="title">标题顺序</option>
+        <option value="year">年份从新到旧</option>
+        <option value="size">文件从大到小</option>
+      </select>
+    </section>
+
+    <div class="tag-row" id="tags" aria-label="主题标签"></div>
+    <div class="results-bar">
+      <span class="results-count" id="results-count">准备扫描…</span>
+      <label class="check"><input type="checkbox" id="hide-duplicates"> 只看元数据不完整</label>
+    </div>
+
+    <section class="grid" id="grid" aria-live="polite">
+      <div class="empty loading">正在读取本地文献目录…</div>
+    </section>
+
+    <footer class="foot">
+      <span id="roots">扫描目录：—</span>
+      <span>原文件保持不动 · 收藏与阅读状态保存在浏览器中</span>
+    </footer>
+  </main>
+  <div class="modal-backdrop" id="editor-backdrop" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+    <form class="modal" id="editor-form">
+      <div class="modal-head">
+        <div><h2 id="editor-title">编辑论文信息</h2><p class="modal-subtitle" id="editor-folder"></p></div>
+        <button class="close-button" id="editor-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="form-grid">
+        <div class="field wide"><label for="edit-title-zh">中文标题</label><input id="edit-title-zh" required></div>
+        <div class="field wide"><label for="edit-title-original">原文标题</label><input id="edit-title-original"></div>
+        <div class="field wide"><label for="edit-authors">作者</label><input id="edit-authors"><span class="field-help">多位作者用逗号分隔</span></div>
+        <div class="field"><label for="edit-year">年份</label><input id="edit-year" type="number" min="1900" max="2100"></div>
+        <div class="field"><label for="edit-venue">会议或期刊</label><input id="edit-venue"></div>
+        <div class="field"><label for="edit-arxiv">arXiv</label><input id="edit-arxiv"></div>
+        <div class="field"><label for="edit-doi">DOI</label><input id="edit-doi"></div>
+        <div class="field wide"><label for="edit-url">论文网址</label><input id="edit-url" type="url"></div>
+        <div class="field wide"><label for="edit-tags">Tags</label><input id="edit-tags"><span class="field-help">可留空，多个标签用逗号分隔；Tag 只由你手工维护</span></div>
+        <div class="field"><label for="edit-translation-status">翻译状态</label><input id="edit-translation-status"></div>
+        <div class="field"><label for="edit-scope">翻译范围</label><input id="edit-scope"></div>
+        <div class="field wide"><label for="edit-notes">维护备注</label><textarea id="edit-notes"></textarea></div>
+      </div>
+      <div class="modal-actions"><button class="button danger" id="editor-delete" type="button" style="margin-right:auto">移到回收站</button><button class="button" id="editor-cancel" type="button">取消</button><button class="button primary" id="editor-save" type="submit">保存到 paper.json</button></div>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const state = {papers: [], stats: {}, roots: [], activeTag: '', favoritesOnly: false, editingId: null};
+    const el = id => document.getElementById(id);
+    const escapeHTML = value => String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+    const splitList = value => String(value || '').split(/[,，;；]/).map(item => item.trim()).filter(Boolean);
+    const splitTags = value => [...new Set(splitList(value))];
+    const toast = message => {
+      el('toast').textContent = message; el('toast').classList.add('show');
+      clearTimeout(toast.timer); toast.timer = setTimeout(() => el('toast').classList.remove('show'), 1900);
+    };
+
+    async function loadCatalog(rescan = false) {
+      const button = el('rescan');
+      button.disabled = true; button.textContent = rescan ? '扫描中…' : '读取中…';
+      try {
+        const response = await fetch(rescan ? '/api/rescan' : '/api/catalog', {method: rescan ? 'POST' : 'GET'});
+        if (!response.ok) throw new Error('读取失败');
+        const data = await response.json();
+        state.papers = data.papers || []; state.stats = data.stats || {}; state.roots = data.roots || [];
+        updateStats(data); renderTags(); render();
+        if (rescan) toast(`扫描完成：${state.papers.length} 篇论文，${data.stats.missing_files || 0} 个缺失文件`);
+      } catch (error) {
+        el('grid').innerHTML = `<div class="empty"><div><strong>没有读到论文目录</strong>请确认启动窗口仍在运行，然后刷新页面。</div></div>`;
+      } finally {
+        button.disabled = false; button.textContent = '重新扫描';
+      }
+    }
+
+    function updateStats(data) {
+      el('stat-total').textContent = data.stats.total ?? 0;
+      el('stat-readers').textContent = data.stats.metadata_complete ?? 0;
+      el('stat-pdf').textContent = data.stats.with_pdf ?? 0;
+      el('stat-duplicate').textContent = data.stats.multiple_readers ?? 0;
+      el('scan-summary').textContent = `${data.stats.total ?? 0} 篇唯一论文 · 每篇由 paper.json 管理 · 最近扫描 ${data.last_scan_label}`;
+      el('roots').textContent = `论文根目录：${(data.roots || []).join(' · ') || '未配置'}`;
+    }
+
+    function renderTags() {
+      const entries = Object.entries(state.stats.tags || {});
+      el('tags').innerHTML = [
+        `<button class="chip ${state.activeTag === '' ? 'active' : ''}" data-tag="">全部主题</button>`,
+        ...entries.map(([tag,count]) => `<button class="chip ${state.activeTag === tag ? 'active' : ''}" data-tag="${escapeHTML(tag)}">${escapeHTML(tag)} · ${count}</button>`)
+      ].join('');
+      el('tags').querySelectorAll('[data-tag]').forEach(button => button.addEventListener('click', () => {
+        state.activeTag = button.dataset.tag; renderTags(); render();
+      }));
+    }
+
+    function filteredPapers() {
+      const query = el('search').value.trim().toLowerCase();
+      const readingStatus = el('kind-filter').value;
+      const incompleteOnly = el('hide-duplicates').checked;
+      const papers = state.papers.filter(paper => {
+        const haystack = [paper.title, paper.title_original, ...(paper.authors || []), ...(paper.tags || []), paper.folder_name, paper.venue, paper.notes, paper.year].join(' ').toLowerCase();
+        if (query && !haystack.includes(query)) return false;
+        if (readingStatus && paper.reading_status !== readingStatus) return false;
+        if (state.activeTag && !(paper.tags || []).includes(state.activeTag)) return false;
+        if (state.favoritesOnly && !paper.favorite) return false;
+        if (incompleteOnly && paper.metadata_complete) return false;
+        return true;
+      });
+      const sort = el('sort').value;
+      papers.sort((a,b) => {
+        if (sort === 'title') return a.title.localeCompare(b.title, 'zh-CN');
+        if (sort === 'year') return (b.year || 0) - (a.year || 0) || b.modified - a.modified;
+        if (sort === 'size') return b.size - a.size;
+        return b.modified - a.modified;
+      });
+      return papers;
+    }
+
+    function readerButtons(paper) {
+      return (paper.readers || []).filter(reader => reader.exists && !reader.primary).map(reader =>
+        `<a class="mini-button" href="/view/${encodeURIComponent(paper.id)}/${encodeURIComponent(reader.path)}" target="_blank" title="${escapeHTML(reader.label)}">${escapeHTML(reader.label.replace(/版|（.*?）/g, '').trim() || '版本')}</a>`
+      ).join('');
+    }
+
+    function cardHTML(paper) {
+      const details = [paper.year || '年份待补', paper.scope, `${paper.reader_count} 个版本`].filter(Boolean).join(' · ');
+      const authorText = paper.authors?.length ? paper.authors.join('、') : '作者信息待补充';
+      const tags = (paper.tags || []).map(tag => `<span class="tag">${escapeHTML(tag)}</span>`).join('');
+      const warning = paper.missing_files?.length ? `<span class="tag duplicate">缺失 ${paper.missing_files.length} 个文件</span>` : '';
+      const pdf = paper.pdf ? `<a class="mini-button" href="/view/${encodeURIComponent(paper.id)}/${encodeURIComponent(paper.pdf)}" target="_blank" title="打开原始 PDF">PDF</a>` : '';
+      return `<article class="card" data-id="${escapeHTML(paper.id)}">
+        <div class="card-head"><span class="eyebrow">${escapeHTML(paper.folder_name)} · ${escapeHTML(details)}</span><button class="star ${paper.favorite ? 'active' : ''}" data-favorite aria-label="${paper.favorite ? '取消收藏' : '收藏'}">${paper.favorite ? '★' : '☆'}</button></div>
+        <h2>${escapeHTML(paper.title)}</h2>
+        <div class="authors" title="${escapeHTML(authorText)}">${escapeHTML(authorText)}</div>
+        <div class="tags">${tags}${warning}</div>
+        <div class="meta"><span>信息更新于 ${escapeHTML(paper.modified_label)}</span><span>${paper.pdf ? '含原始 PDF' : '原始 PDF 待补'}</span><span class="path" title="${escapeHTML(paper.folder)}">${escapeHTML(paper.folder)}</span></div>
+        <div class="card-actions">
+          <a class="open-link" href="/view/${encodeURIComponent(paper.id)}/${encodeURIComponent(paper.main_file)}" target="_blank">打开主阅读器</a>
+          ${readerButtons(paper)}${pdf}
+          <select class="status-select" data-status aria-label="阅读状态">${['未读','阅读中','已读'].map(status => `<option ${paper.reading_status === status ? 'selected' : ''}>${status}</option>`).join('')}</select>
+          <button class="mini-button" data-edit title="编辑展示标题、Tag 和其他信息">编辑信息</button>
+          <button class="mini-button" data-reveal title="在文件管理器中显示">定位</button>
+        </div>
+      </article>`;
+    }
+
+    async function updatePaper(id, updates, successMessage = '已保存到 paper.json') {
+      const response = await fetch(`/api/papers/${encodeURIComponent(id)}`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(updates)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || '保存失败');
+      const index = state.papers.findIndex(paper => paper.id === id);
+      if (index >= 0) state.papers[index] = result.paper;
+      state.stats.tags = state.papers.flatMap(paper => paper.tags || []).reduce((counts, tag) => ({...counts, [tag]:(counts[tag] || 0) + 1}), {});
+      renderTags(); render(); toast(successMessage);
+      return result.paper;
+    }
+
+    function render() {
+      const papers = filteredPapers();
+      el('results-count').textContent = `显示 ${papers.length} / ${state.papers.length} 篇论文`;
+      if (!papers.length) {
+        el('grid').innerHTML = `<div class="empty"><div><strong>这里暂时是空的</strong>换一个关键词或筛选条件试试。</div></div>`;
+        return;
+      }
+      el('grid').innerHTML = papers.map(cardHTML).join('');
+      el('grid').querySelectorAll('.card').forEach(card => {
+        const id = card.dataset.id;
+        const paper = state.papers.find(item => item.id === id);
+        card.querySelector('[data-favorite]').addEventListener('click', async () => {
+          try { await updatePaper(id, {favorite: !paper.favorite}, paper.favorite ? '已取消收藏' : '已收藏'); } catch (error) { toast(error.message); }
+        });
+        card.querySelector('[data-status]').addEventListener('change', async event => {
+          try { await updatePaper(id, {reading_status: event.target.value}, `已标记为“${event.target.value}”`); } catch (error) { toast(error.message); }
+        });
+        card.querySelector('[data-edit]').addEventListener('click', () => openEditor(paper));
+        card.querySelector('[data-reveal]').addEventListener('click', async () => {
+          const response = await fetch(`/api/reveal?id=${encodeURIComponent(id)}`, {method:'POST'});
+          toast(response.ok ? '已在文件管理器中定位 paper.json' : '定位失败');
+        });
+      });
+    }
+
+    function openEditor(paper) {
+      state.editingId = paper.id;
+      el('editor-folder').textContent = `${paper.folder_name}/paper.json`;
+      el('edit-title-zh').value = paper.title || '';
+      el('edit-title-original').value = paper.title_original || '';
+      el('edit-authors').value = (paper.authors || []).join(', ');
+      el('edit-year').value = paper.year || '';
+      el('edit-venue').value = paper.venue || '';
+      el('edit-arxiv').value = paper.arxiv || '';
+      el('edit-doi').value = paper.doi || '';
+      el('edit-url').value = paper.url || '';
+      el('edit-tags').value = (paper.tags || []).join(', ');
+      el('edit-translation-status').value = paper.translation_status || '';
+      el('edit-scope').value = paper.scope || '';
+      el('edit-notes').value = paper.notes || '';
+      el('editor-backdrop').classList.add('open');
+      el('edit-title-zh').focus();
+    }
+
+    function closeEditor() {
+      state.editingId = null; el('editor-backdrop').classList.remove('open');
+    }
+
+    el('editor-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!state.editingId) return;
+      const button = el('editor-save'); button.disabled = true; button.textContent = '保存中…';
+      try {
+        const tags = splitTags(el('edit-tags').value);
+        await updatePaper(state.editingId, {
+          title_zh: el('edit-title-zh').value,
+          title_original: el('edit-title-original').value,
+          authors: splitList(el('edit-authors').value),
+          year: el('edit-year').value,
+          venue: el('edit-venue').value,
+          arxiv: el('edit-arxiv').value,
+          doi: el('edit-doi').value,
+          url: el('edit-url').value,
+          tags,
+          translation_status: el('edit-translation-status').value,
+          translation_scope: el('edit-scope').value,
+          notes: el('edit-notes').value,
+        });
+        closeEditor();
+      } catch (error) { toast(error.message); }
+      finally { button.disabled = false; button.textContent = '保存到 paper.json'; }
+    });
+
+    el('editor-close').addEventListener('click', closeEditor);
+    el('editor-cancel').addEventListener('click', closeEditor);
+    el('editor-delete').addEventListener('click', async () => {
+      if (!state.editingId) return;
+      const paper = state.papers.find(item => item.id === state.editingId);
+      if (!paper) return;
+      const confirmed = window.confirm(`确定要从论文馆删除《${paper.title}》吗？\n\n整个论文文件夹会移到 PaperLibrary/trash，可以手工恢复，不会永久删除。`);
+      if (!confirmed) return;
+      const button = el('editor-delete'); button.disabled = true; button.textContent = '正在移动…';
+      try {
+        const response = await fetch(`/api/papers/${encodeURIComponent(paper.id)}`, {method: 'DELETE'});
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || '删除失败');
+        state.papers = result.catalog.papers || [];
+        state.stats = result.catalog.stats || {};
+        updateStats(result.catalog); renderTags(); closeEditor(); render();
+        toast(`已移到回收站：${result.trash_path}`);
+      } catch (error) { toast(error.message); }
+      finally { button.disabled = false; button.textContent = '移到回收站'; }
+    });
+    el('editor-backdrop').addEventListener('click', event => { if (event.target === el('editor-backdrop')) closeEditor(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeEditor(); });
+    el('search').addEventListener('input', render);
+    el('kind-filter').addEventListener('change', render);
+    el('sort').addEventListener('change', render);
+    el('hide-duplicates').addEventListener('change', render);
+    el('rescan').addEventListener('click', () => loadCatalog(true));
+    el('favorite-filter').addEventListener('click', () => {
+      state.favoritesOnly = !state.favoritesOnly;
+      el('favorite-filter').classList.toggle('primary', state.favoritesOnly);
+      el('favorite-filter').textContent = state.favoritesOnly ? '★ 正在看收藏' : '☆ 只看收藏';
+      render();
+    });
+
+    loadCatalog();
+  </script>
+</body>
+</html>

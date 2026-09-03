@@ -1,0 +1,168 @@
+#paper-annotation-overview,
+#paper-annotation-toggle,
+.pa-inline-note,
+.pa-paragraph-marker {
+  --pa-ink: #27231e;
+  --pa-muted: #766f65;
+  --pa-paper: #fffdf7;
+  --pa-line: #d8d0c4;
+  --pa-red: #9e3f2e;
+  box-sizing: border-box !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+}
+
+#paper-annotation-overview *,
+.pa-inline-note * { box-sizing: border-box !important; }
+
+#paper-annotation-overview {
+  position: fixed !important;
+  z-index: 2147483600 !important;
+  inset: 0 0 0 auto !important;
+  width: min(390px, 92vw) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  color: var(--pa-ink) !important;
+  background: var(--pa-paper) !important;
+  border-left: 1px solid var(--pa-line) !important;
+  box-shadow: -16px 0 42px rgba(52, 42, 29, .16) !important;
+  transform: translateX(100%) !important;
+  transition: transform .22s ease !important;
+}
+
+html.paper-annotation-overview-open #paper-annotation-overview { transform: translateX(0) !important; }
+
+#paper-annotation-toggle {
+  position: fixed !important;
+  z-index: 2147483599 !important;
+  top: 46% !important;
+  right: 0 !important;
+  min-width: 34px !important;
+  min-height: 92px !important;
+  padding: 9px 8px !important;
+  border: 1px solid var(--pa-line) !important;
+  border-right: 0 !important;
+  border-radius: 10px 0 0 10px !important;
+  background: var(--pa-paper) !important;
+  color: var(--pa-red) !important;
+  box-shadow: -8px 6px 22px rgba(52,42,29,.12) !important;
+  cursor: pointer !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  writing-mode: vertical-rl !important;
+  letter-spacing: .08em !important;
+  transition: right .22s ease !important;
+}
+
+html.paper-annotation-overview-open #paper-annotation-toggle { right: min(390px, 92vw) !important; }
+
+.pa-overview-head {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 19px 18px 15px !important;
+  border-bottom: 1px solid var(--pa-line) !important;
+}
+.pa-overview-head strong { display: block !important; font-size: 17px !important; line-height: 1.35 !important; }
+.pa-overview-head small { display: block !important; margin-top: 4px !important; color: var(--pa-muted) !important; font-size: 11px !important; }
+.pa-overview-close {
+  border: 0 !important; background: transparent !important; color: var(--pa-muted) !important;
+  font-size: 22px !important; line-height: 1 !important; cursor: pointer !important; padding: 2px 4px !important;
+}
+.pa-overview-status {
+  padding: 9px 18px !important; border-bottom: 1px solid var(--pa-line) !important;
+  color: var(--pa-muted) !important; font-size: 10px !important;
+}
+.pa-overview-status[data-state="saved"] { color: #42705a !important; }
+.pa-overview-status[data-state="error"] { color: #a33f2c !important; }
+.pa-overview-list { flex: 1 !important; min-height: 0 !important; overflow-y: auto !important; padding: 14px !important; }
+.pa-overview-empty {
+  margin-top: 8px !important; padding: 30px 18px !important; border: 1px dashed var(--pa-line) !important;
+  border-radius: 12px !important; color: var(--pa-muted) !important; text-align: center !important;
+  font-size: 12px !important; line-height: 1.7 !important;
+}
+.pa-overview-item {
+  position: relative !important; display: block !important; margin: 0 0 11px !important; padding: 12px 42px 12px 12px !important;
+  border: 1px solid var(--pa-line) !important; border-radius: 11px !important; background: #fff !important;
+  box-shadow: 0 3px 12px rgba(40,32,24,.05) !important; cursor: pointer !important;
+}
+.pa-overview-item:hover, .pa-overview-item:focus { border-color: #b78942 !important; outline: none !important; box-shadow: 0 0 0 3px rgba(183,137,66,.13) !important; }
+.pa-overview-item.pa-unanchored { cursor: default !important; background: #f7f3ec !important; }
+.pa-overview-item-label { color: #8b5630 !important; font-size: 10px !important; font-weight: 700 !important; }
+.pa-overview-paragraph {
+  display: -webkit-box !important; margin: 7px 0 6px !important; overflow: hidden !important; color: var(--pa-muted) !important;
+  font-size: 11px !important; line-height: 1.45 !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 2 !important;
+}
+.pa-overview-note {
+  display: -webkit-box !important; margin: 0 !important; overflow: hidden !important; color: var(--pa-ink) !important;
+  font-size: 13px !important; line-height: 1.55 !important; -webkit-box-orient: vertical !important; -webkit-line-clamp: 3 !important;
+}
+.pa-overview-delete {
+  position: absolute !important; top: 9px !important; right: 8px !important; border: 0 !important;
+  background: transparent !important; color: #9a6f65 !important; cursor: pointer !important; font-size: 10px !important;
+}
+.pa-overview-delete:hover { color: #a33f2c !important; }
+
+.pa-annotatable { position: relative !important; overflow: visible !important; }
+.pa-paragraph-content { min-width: 0 !important; }
+.pa-paragraph-marker {
+  position: absolute !important; z-index: 20 !important; top: .15em !important; right: -31px !important;
+  width: 23px !important; height: 23px !important; padding: 0 !important; border: 1px solid #c7ad82 !important;
+  border-radius: 50% !important; background: #fffaf0 !important; color: #8b5630 !important;
+  box-shadow: 0 2px 8px rgba(52,42,29,.10) !important; cursor: pointer !important;
+  font: 600 17px/20px -apple-system, BlinkMacSystemFont, sans-serif !important;
+  opacity: .18 !important; transition: opacity .15s ease, transform .15s ease !important;
+}
+.pa-annotatable:hover > .pa-paragraph-marker,
+.pa-paragraph-marker:focus { opacity: 1 !important; transform: scale(1.05) !important; outline: none !important; }
+.pa-paragraph-marker[hidden] { display: none !important; }
+
+.pa-annotatable.pa-has-note {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 276px !important;
+  align-items: start !important;
+  column-gap: 28px !important;
+}
+.pa-has-note > .pa-paragraph-content { grid-column: 1 !important; }
+.pa-inline-note {
+  grid-column: 2 !important; align-self: start !important; display: block !important; width: 276px !important;
+  margin: 0 !important; padding: 10px !important; border: 1px solid var(--pa-line) !important;
+  border-radius: 11px !important; background: #fffdf7 !important; color: var(--pa-ink) !important;
+  box-shadow: 0 4px 16px rgba(52,42,29,.09) !important;
+}
+.pa-inline-head { display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 7px !important; }
+.pa-inline-head strong { color: #8b5630 !important; font-size: 11px !important; line-height: 1.3 !important; }
+.pa-inline-head button {
+  border: 0 !important; background: transparent !important; color: #9a6f65 !important;
+  padding: 2px 3px !important; cursor: pointer !important; font-size: 10px !important;
+}
+.pa-inline-head button:hover { color: #a33f2c !important; }
+.pa-note-text {
+  display: block !important; width: 100% !important; min-height: 88px !important; max-height: 260px !important;
+  resize: vertical !important; border: 0 !important; border-radius: 7px !important; outline: none !important;
+  background: #fff !important; color: var(--pa-ink) !important; padding: 9px !important;
+  font: 13px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif !important;
+  box-shadow: inset 0 0 0 1px #e7ded1 !important;
+}
+.pa-note-text:focus { box-shadow: inset 0 0 0 1px #b78942, 0 0 0 3px rgba(183,137,66,.13) !important; }
+.pa-inline-foot {
+  display: flex !important; justify-content: space-between !important; gap: 8px !important;
+  padding-top: 7px !important; color: var(--pa-muted) !important; font-size: 9px !important;
+}
+.pa-jump-highlight { animation: pa-jump 1.2s ease !important; }
+@keyframes pa-jump { 0%, 100% { background-color: transparent; } 25% { background-color: rgba(222, 183, 104, .22); } }
+
+@media (max-width: 1049px) {
+  .pa-paragraph-marker { right: 1px !important; top: -24px !important; }
+  .pa-annotatable.pa-has-note {
+    width: auto !important; display: grid !important; grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 10px !important;
+  }
+  .pa-has-note > .pa-paragraph-content, .pa-inline-note { grid-column: 1 !important; }
+  .pa-inline-note { width: 100% !important; }
+}
+
+@media print {
+  #paper-annotation-overview, #paper-annotation-toggle, .pa-inline-note, .pa-paragraph-marker { display: none !important; }
+  .pa-annotatable.pa-has-note { display: block !important; width: auto !important; }
+}

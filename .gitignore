@@ -1,0 +1,28 @@
+# Local paper library data. These files may contain papers, translations,
+# annotations, tags, reading status, and other personal metadata.
+/papers/*
+!/papers/.gitkeep
+/collections/
+/trash/
+
+# Generated runtime data
+/app/catalog-cache.json
+**/__pycache__/
+*.py[cod]
+
+# Local Python environments
+/.venv/
+/venv/
+
+# Operating-system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Temporary files
+*.log
+*.tmp
+*.swp
+*~

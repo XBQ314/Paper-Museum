@@ -1,0 +1,33 @@
+.latex-rendered {
+  display: block !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: .25rem 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  color: inherit !important;
+  text-align: center !important;
+  white-space: normal !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.latex-rendered .katex-display {
+  margin: .45em 0 !important;
+  overflow: visible !important;
+}
+
+.latex-inline-rendered { display: inline !important; }
+
+.latex-inline-inferred {
+  white-space: nowrap;
+}
+
+.latex-render-error {
+  color: #a33f2c !important;
+  white-space: pre-wrap !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+}
+
+@media (max-width: 600px) {
+  .latex-rendered { font-size: .88em !important; }
+}

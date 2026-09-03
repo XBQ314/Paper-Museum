@@ -1,0 +1,91 @@
+:root { --pl-reader-width: 920px; }
+
+#paper-reader-width-control,
+#paper-reader-width-control * {
+  box-sizing: border-box !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+}
+
+#paper-reader-width-control {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin-left: 4px !important;
+  padding-left: 11px !important;
+  border-left: 1px solid var(--line, #d8d0c4) !important;
+  color: var(--muted, #766f65) !important;
+}
+
+#paper-reader-width-control label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+#paper-reader-width-slider {
+  width: clamp(104px, 11vw, 168px) !important;
+  height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  accent-color: var(--accent, #8b5630) !important;
+  cursor: ew-resize !important;
+}
+
+#paper-reader-width-slider:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent, #8b5630) 55%, transparent) !important;
+  outline-offset: 3px !important;
+  border-radius: 999px !important;
+}
+
+#paper-reader-width-value {
+  min-width: 49px !important;
+  color: var(--ink, #27231e) !important;
+  font-size: 10px !important;
+  font-variant-numeric: tabular-nums !important;
+  line-height: 1 !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+
+@media (min-width: 901px) {
+  html.paper-reader-width-enabled .layout {
+    grid-template-columns: 260px minmax(0, var(--pl-reader-width)) !important;
+  }
+
+  /* One legacy reader uses a fixed sidebar and .paper instead of .layout. */
+  html.paper-reader-width-enabled .shell > .paper {
+    width: 100% !important;
+    max-width: var(--pl-reader-width) !important;
+  }
+
+  /* At narrow selected widths, notes stay readable below their paragraph. */
+  html.paper-reader-width-narrow .pa-annotatable.pa-has-note {
+    width: auto !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 10px !important;
+  }
+
+  html.paper-reader-width-narrow .pa-has-note > .pa-paragraph-content,
+  html.paper-reader-width-narrow .pa-inline-note {
+    grid-column: 1 !important;
+  }
+
+  html.paper-reader-width-narrow .pa-inline-note {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 1120px) {
+  #paper-reader-width-control label { display: none !important; }
+}
+
+@media (max-width: 1049px) {
+  #paper-reader-width-control { display: none !important; }
+}
+
+@media print {
+  #paper-reader-width-control { display: none !important; }
+}

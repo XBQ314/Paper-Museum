@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "paper-slug",
+  "title_zh": "",
+  "title_original": "",
+  "authors": [],
+  "year": null,
+  "venue": "",
+  "doi": "",
+  "arxiv": "",
+  "url": "",
+  "tags": [],
+  "abstract_zh": "",
+  "translation": {
+    "status": "待翻译",
+    "scope": "待确认",
+    "notes": ""
+  },
+  "reading_status": "未读",
+  "favorite": false,
+  "readers": [
+    {
+      "label": "标准版",
+      "path": "reader.html",
+      "primary": true
+    }
+  ],
+  "sources": [
+    {
+      "type": "pdf",
+      "path": "source/original.pdf",
+      "label": "原始论文 PDF"
+    }
+  ],
+  "notes": "",
+  "created_at": "",
+  "updated_at": ""
+}

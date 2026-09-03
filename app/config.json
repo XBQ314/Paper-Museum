@@ -1,0 +1,19 @@
+{
+  "scan_roots": [
+    "../papers"
+  ],
+  "exclude_directories": [
+    ".git",
+    ".cache",
+    "node_modules",
+    "site-packages",
+    ".venv",
+    "venv",
+    "dist",
+    "build",
+    "skill-test",
+    "__pycache__"
+  ],
+  "max_file_size_mb": 180,
+  "port": 8765
+}
