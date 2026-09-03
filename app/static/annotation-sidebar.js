@@ -123,16 +123,50 @@
 
   function layoutAnnotatedParagraph(paragraph) {
     if (!paragraph.classList.contains("pa-has-note")) return;
-    if (window.innerWidth < 1050) {
-      paragraph.style.removeProperty("width");
-      return;
-    }
+    const noteColumnWidth = 276;
+    const noteGap = 28;
+    const minimumTextWidth = 280;
+    const minimumSideBySideWidth = noteColumnWidth + noteGap + minimumTextWidth;
     paragraph.classList.remove("pa-has-note");
+    paragraph.classList.remove("pa-note-stacked");
     paragraph.style.removeProperty("width");
     const baseRect = paragraph.getBoundingClientRect();
     paragraph.classList.add("pa-has-note");
-    const available = Math.max(320, window.innerWidth - baseRect.left - 16);
-    paragraph.style.width = `${Math.min(baseRect.width + 304, available)}px`;
+
+    const stackNote = () => {
+      paragraph.classList.add("pa-note-stacked");
+      paragraph.style.removeProperty("width");
+    };
+    if (window.innerWidth < 1050 || root.classList.contains("paper-reader-width-narrow")) {
+      stackNote();
+      return;
+    }
+
+    const viewportRight = window.innerWidth - 16;
+    const readingSurface = paragraph.closest(".reader, .paper");
+    const surfaceRight = readingSurface
+      ? Math.min(viewportRight, readingSurface.getBoundingClientRect().right - 16)
+      : viewportRight;
+    let clippingRight = viewportRight;
+    let ancestor = paragraph.parentElement;
+    while (ancestor && ancestor !== document.body) {
+      const style = getComputedStyle(ancestor);
+      if (/hidden|clip|auto|scroll/.test(`${style.overflowX} ${style.overflowY}`)) {
+        clippingRight = Math.min(clippingRight, ancestor.getBoundingClientRect().right - 16);
+      }
+      ancestor = ancestor.parentElement;
+    }
+
+    const insideAvailable = Math.min(surfaceRight, clippingRight) - baseRect.left;
+    const outsideAvailable = Math.min(viewportRight, clippingRight) - baseRect.left;
+    const available = insideAvailable >= minimumSideBySideWidth
+      ? insideAvailable
+      : outsideAvailable;
+    if (available < minimumSideBySideWidth) {
+      stackNote();
+      return;
+    }
+    paragraph.style.width = `${Math.min(baseRect.width + noteColumnWidth + noteGap, available)}px`;
   }
 
   function focusAnnotation(block, smooth = true) {
@@ -164,6 +198,7 @@
     paragraph.classList.toggle("pa-has-note", Boolean(block));
     if (marker) marker.hidden = Boolean(block);
     if (!block) {
+      paragraph.classList.remove("pa-note-stacked");
       paragraph.style.removeProperty("width");
       return;
     }
@@ -324,6 +359,9 @@
   overview.querySelector(".pa-overview-close").addEventListener("click", () => setOverviewOpen(false));
   toggle.addEventListener("click", () => setOverviewOpen(!root.classList.contains("paper-annotation-overview-open")));
   let resizeTimer = null;
+  window.addEventListener("paper-reader-width-change", () => {
+    requestAnimationFrame(() => paragraphMap.forEach(layoutAnnotatedParagraph));
+  });
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => paragraphMap.forEach(layoutAnnotatedParagraph), 120);

@@ -68,6 +68,7 @@
     control.title = constrained
       ? `当前窗口最多显示 ${effectiveWidth}px；放大窗口后恢复到 ${preferredWidth}px`
       : `可调范围 ${absoluteMin}–${absoluteMax}px`;
+    window.dispatchEvent(new Event("paper-reader-width-change"));
     internalResize = true;
     window.dispatchEvent(new Event("resize"));
   }

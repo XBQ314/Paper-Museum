@@ -149,6 +149,14 @@ html.paper-annotation-overview-open #paper-annotation-toggle { right: min(390px,
   display: flex !important; justify-content: space-between !important; gap: 8px !important;
   padding-top: 7px !important; color: var(--pa-muted) !important; font-size: 9px !important;
 }
+.pa-annotatable.pa-note-stacked {
+  width: auto !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  row-gap: 10px !important;
+}
+.pa-note-stacked > .pa-paragraph-content,
+.pa-note-stacked > .pa-inline-note { grid-column: 1 !important; }
+.pa-note-stacked > .pa-inline-note { width: 100% !important; }
 .pa-jump-highlight { animation: pa-jump 1.2s ease !important; }
 @keyframes pa-jump { 0%, 100% { background-color: transparent; } 25% { background-color: rgba(222, 183, 104, .22); } }
 
